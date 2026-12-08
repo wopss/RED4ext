@@ -3,8 +3,8 @@ option(RED4EXT_USE_PCH "" ON)
 
 FetchContent_Declare(
   RED4ext.SDK
-  GIT_REPOSITORY  https://github.com/wopss/RED4ext.SDK.git
-  GIT_TAG         0f5eba42a4cf3a1161ad3de0b4ed6f1901ec169e
+  GIT_REPOSITORY  https://github.com/alphanin9/RED4ext.SDK.git
+  GIT_TAG         6eea4418c3635524258d856b11399110359c1105 # wopss/RED4ext.SDK#241 (patch 2.51)
 )
 FetchContent_MakeAvailable(RED4ext.SDK)
 

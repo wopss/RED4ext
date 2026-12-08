@@ -9,17 +9,17 @@ namespace
 {
 bool isAttached = false;
 
-void* _CBaseEngine_InitScripts(RED4ext::CBaseEngine* aThis, const RED4ext::CString& aScriptsBlobPath, int8_t a3,
-                               int16_t a4);
+bool _CBaseEngine_InitScripts(RED4ext::CBaseEngine* aThis, const RED4ext::CString& aScriptsBlobPath, int8_t a3,
+                              int16_t a4, bool a5);
 Hook<decltype(&_CBaseEngine_InitScripts)> CBaseEngine_InitScripts(Hashes::CBaseEngine_InitScripts,
                                                                   &_CBaseEngine_InitScripts);
 
-void* _CBaseEngine_InitScripts(RED4ext::CBaseEngine* aThis, const RED4ext::CString& aScriptsBlobPath, int8_t a3,
-                               int16_t a4)
+bool _CBaseEngine_InitScripts(RED4ext::CBaseEngine* aThis, const RED4ext::CString& aScriptsBlobPath, int8_t a3,
+                              int16_t a4, bool a5)
 {
     if (!aScriptsBlobPath.Length())
     {
-        return CBaseEngine_InitScripts(aThis, aScriptsBlobPath, a3, a4);
+        return CBaseEngine_InitScripts(aThis, aScriptsBlobPath, a3, a4, a5);
     }
 
     spdlog::info("Scripts BLOB is set to '{}'", aScriptsBlobPath.c_str());
@@ -27,7 +27,7 @@ void* _CBaseEngine_InitScripts(RED4ext::CBaseEngine* aThis, const RED4ext::CStri
     auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
     scriptCompilationSystem->SetScriptsBlob(aScriptsBlobPath.c_str());
 
-    auto result = CBaseEngine_InitScripts(aThis, "", a3, a4);
+    auto result = CBaseEngine_InitScripts(aThis, "", a3, a4, a5);
     aThis->scriptsBlobPath = aScriptsBlobPath;
     return result;
 }
