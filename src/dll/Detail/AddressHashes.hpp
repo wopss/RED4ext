@@ -8,8 +8,8 @@ constexpr std::uint32_t QuickExit = 388826167ul;
 
 constexpr std::uint32_t AssertionFailed = 4285205681UL;
 
-constexpr std::uint32_t CBaseEngine_InitScripts = 2875532677UL;
-constexpr std::uint32_t CBaseEngine_LoadScripts = 3570081113UL;
+constexpr std::uint32_t CBaseEngine_InitScripts = 4154533426UL;
+constexpr std::uint32_t CBaseEngine_LoadScripts = 280894982UL;
 
 constexpr std::uint32_t CGameApplication_AddState = 4223801011UL;
 
