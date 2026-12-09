@@ -92,10 +92,10 @@ App::App()
     spdlog::info("Product version: {}.{}{}", productVer.major, productVer.minor, productVer.patch);
     spdlog::info("File version: {}.{}.{}.{}", fileVer.major, fileVer.minor, fileVer.build, fileVer.revision);
 
-    const auto minimumVersion = RED4EXT_V1_RUNTIME_VERSION_2_50;
+    const auto minimumVersion = RED4EXT_V1_FILEVER(3, 0, 88, 65183); // RED4EXT_V1_RUNTIME_VERSION_2_51
     if (fileVer < minimumVersion)
     {
-        spdlog::error(L"To use this version of RED4ext, ensure your game is updated to patch 2.5 or newer");
+        spdlog::error(L"To use this version of RED4ext, ensure your game is updated to patch 2.51 or newer");
         return;
     }
 
