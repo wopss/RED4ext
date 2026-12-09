@@ -8,43 +8,57 @@ namespace
 {
 bool isAttached = false;
 
-void _CollectSaveableSystems(void* a1, const RED4ext::DynArray<RED4ext::Handle<RED4ext::IScriptable>>& aAllSystems);
-Hook<decltype(&_CollectSaveableSystems)> GameInstance_CollectSaveableSystems(
-    Hashes::GameInstance_CollectSaveableSystems, &_CollectSaveableSystems);
+void _SaveGame(RED4ext::GameInstance* aGameInstance, void* a2, void* a3, void* a4, void* a5);
+Hook<decltype(&_SaveGame)> GameInstance_SaveGame(Hashes::GameInstance_SaveGame, &_SaveGame);
 
-void _CollectSaveableSystems(void* a1, const RED4ext::DynArray<RED4ext::Handle<RED4ext::IScriptable>>& aAllSystems)
+void _SaveGame(RED4ext::GameInstance* aGameInstance, void* a2, void* a3, void* a4, void* a5)
 {
     static constexpr auto MaxSaveableSystems = 160;
     static constexpr auto PreSaveVFuncIndex = 0x130 / sizeof(uintptr_t);
 
-    static RED4ext::UniversalRelocPtr<uintptr_t> IGameSystemVFT(Hashes::IGameSystem_vtbl);
-    static uintptr_t DefaultPreSaveVFunc = IGameSystemVFT.GetAddr()[PreSaveVFuncIndex];
+    static RED4ext::UniversalRelocPtr<void> DefaultPreSaveVFunc(Hashes::IGameSystem_OnPreGameSave);
+    static auto DefaultPreSaveVFuncAddr = reinterpret_cast<uintptr_t>(DefaultPreSaveVFunc.GetAddr());
 
-    RED4ext::DynArray<RED4ext::Handle<RED4ext::IScriptable>> saveableSystems;
+    struct GameInstanceImpostor
+    {
+        uint8_t pad00[offsetof(RED4ext::GameInstance, systemInstances)]{};
+        RED4ext::DynArray<RED4ext::Handle<RED4ext::IScriptable>> systemInstances;
+    };
 
-    for (const auto& system : aAllSystems)
+    GameInstanceImpostor impostor;
+
+    for (const auto& system : aGameInstance->systemInstances)
     {
         auto systemVFT = *reinterpret_cast<uintptr_t**>(system.instance);
 
-        if (systemVFT[PreSaveVFuncIndex] == DefaultPreSaveVFunc)
+        if (systemVFT[PreSaveVFuncIndex] == DefaultPreSaveVFuncAddr)
+        {
             continue;
+        }
 
-        saveableSystems.PushBack(system);
-
-        if (saveableSystems.size() == MaxSaveableSystems)
-            break;
+        impostor.systemInstances.PushBack(system);
     }
 
-    GameInstance_CollectSaveableSystems(a1, saveableSystems);
+    if (impostor.systemInstances.size() > MaxSaveableSystems)
+    {
+        spdlog::warn(
+            "The number of saveable systems has reached game capacity. Only the first {} out of {} will be saved.",
+            MaxSaveableSystems, impostor.systemInstances.Size());
+
+        impostor.systemInstances.Erase(impostor.systemInstances.Begin() + MaxSaveableSystems,
+                                       impostor.systemInstances.End());
+    }
+
+    return GameInstance_SaveGame(reinterpret_cast<RED4ext::GameInstance*>(&impostor), a2, a3, a4, a5);
 }
 } // namespace
 
 bool Hooks::CollectSaveableSystems::Attach()
 {
     spdlog::trace("Trying to attach the hook for collect saveable systems at {:#x}...",
-                  GameInstance_CollectSaveableSystems.GetAddress());
+                  GameInstance_SaveGame.GetAddress());
 
-    auto result = GameInstance_CollectSaveableSystems.Attach();
+    auto result = GameInstance_SaveGame.Attach();
     if (result != NO_ERROR)
     {
         spdlog::error("Could not attach the hook for collect saveable systems. Detour error code: {}", result);
@@ -66,9 +80,9 @@ bool Hooks::CollectSaveableSystems::Detach()
     }
 
     spdlog::trace("Trying to detach the hook for collect saveable systems at {:#x}...",
-                  GameInstance_CollectSaveableSystems.GetAddress());
+                  GameInstance_SaveGame.GetAddress());
 
-    auto result = GameInstance_CollectSaveableSystems.Detach();
+    auto result = GameInstance_SaveGame.Detach();
     if (result != NO_ERROR)
     {
         spdlog::error("Could not detach the hook for collect saveable systems. Detour error code: {}", result);
