@@ -81,7 +81,11 @@ bool ScriptCompilationSystem::HasModdedScriptsBlob() const
 
 bool ScriptCompilationSystem::IsBaseScriptsBlob(const std::filesystem::path& aPath) const
 {
-    const auto baseScriptsPath = HasScriptsBlob() ? GetScriptsBlob() : m_paths.GetDefaultScriptsBlob();
+    const auto baseScriptsPath = m_paths.GetDefaultScriptsBlob();
+    if (HasScriptsBlob())
+    {
+        baseScriptsPath = GetScriptsBlob();
+    }
 
     std::error_code error;
     if (std::filesystem::equivalent(aPath, baseScriptsPath, error))
