@@ -79,6 +79,24 @@ bool ScriptCompilationSystem::HasModdedScriptsBlob() const
     return m_hasModdedScriptsBlob;
 }
 
+bool ScriptCompilationSystem::IsBaseScriptsBlob(const std::filesystem::path& aPath) const
+{
+    const auto baseScriptsPath = HasScriptsBlob() ? GetScriptsBlob() : m_paths.GetDefaultScriptsBlob();
+
+    std::error_code error;
+    if (std::filesystem::equivalent(aPath, baseScriptsPath, error))
+    {
+        return true;
+    }
+
+    if (!error)
+    {
+        return false;
+    }
+
+    return aPath.lexically_normal() == baseScriptsPath.lexically_normal();
+}
+
 void ScriptCompilationSystem::RegisterNeverRefType(std::string aType)
 {
     m_neverRefTypes.emplace_back(std::move(aType));

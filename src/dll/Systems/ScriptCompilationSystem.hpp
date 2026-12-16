@@ -35,6 +35,7 @@ public:
     void SetModdedScriptsBlob(const std::filesystem::path& aPath);
     const std::filesystem::path& GetModdedScriptsBlob() const;
     bool HasModdedScriptsBlob() const;
+    bool IsBaseScriptsBlob(const std::filesystem::path& aPath) const;
 
     void RegisterNeverRefType(std::string aType);
     const std::vector<std::string>& GetNeverRefTypes() const;
