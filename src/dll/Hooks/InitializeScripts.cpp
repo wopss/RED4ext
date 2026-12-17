@@ -27,7 +27,10 @@ bool _CBaseEngine_InitializeScripts(RED4ext::CBaseEngine* aThis, const RED4ext::
     auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
     scriptCompilationSystem->SetScriptsBlob(aScriptsBlobPath.c_str());
 
-    return CBaseEngine_InitializeScripts(aThis, aScriptsBlobPath, a3, a4, a5);
+    bool result = CBaseEngine_InitializeScripts(aThis, "", a3, a4, a5);
+    aThis->scriptsBlobPath = aScriptsBlobPath;
+
+    return result;
 }
 } // namespace
 
