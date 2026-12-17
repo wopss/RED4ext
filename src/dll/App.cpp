@@ -130,7 +130,7 @@ void App::Destruct()
     if (transaction.IsValid())
     {
         auto success = Hooks::WinMain::Detach() && Hooks::QuickExit::Detach() && Hooks::CGameApplication::Detach() &&
-                       Hooks::ExecuteProcess::Detach() && Hooks::InitScripts::Detach() &&
+                       Hooks::ExecuteProcess::Detach() && Hooks::InitializeScripts::Detach() &&
                        Hooks::LoadBaseScripts::Detach() && Hooks::LoadModdedScripts::Detach() &&
                        Hooks::SimpleSpecificStatListener::Detach() && Hooks::ValidateScripts::Detach() &&
                        Hooks::AssertionFailed::Detach() && Hooks::CollectSaveableSystems::Detach() &&
@@ -230,7 +230,7 @@ bool App::AttachHooks() const
     }
 
     auto success = Hooks::WinMain::Attach() && Hooks::QuickExit::Attach() && Hooks::CGameApplication::Attach() &&
-                   Hooks::ExecuteProcess::Attach() && Hooks::InitScripts::Attach() &&
+                   Hooks::ExecuteProcess::Attach() && Hooks::InitializeScripts::Attach() &&
                    Hooks::LoadBaseScripts::Attach() && Hooks::LoadModdedScripts::Attach() &&
                    Hooks::SimpleSpecificStatListener::Attach() && Hooks::ValidateScripts::Attach() &&
                    Hooks::AssertionFailed::Attach() && Hooks::CollectSaveableSystems::Attach() &&
