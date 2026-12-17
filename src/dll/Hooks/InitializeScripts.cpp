@@ -22,7 +22,7 @@ bool _CBaseEngine_InitializeScripts(RED4ext::CBaseEngine* aThis, const RED4ext::
         return CBaseEngine_InitializeScripts(aThis, aScriptsBlobPath, a3, a4, a5);
     }
 
-    spdlog::info("The game is using compiled scripts from '{}'", aScriptsBlobPath.c_str());
+    spdlog::info("The game is initializing its scripts from '{}'", aScriptsBlobPath.c_str());
 
     auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
     scriptCompilationSystem->SetScriptsBlob(aScriptsBlobPath.c_str());
