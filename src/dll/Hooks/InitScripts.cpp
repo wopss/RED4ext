@@ -11,8 +11,7 @@ bool isAttached = false;
 
 bool _CBaseEngine_InitScripts(RED4ext::CBaseEngine* aThis, const RED4ext::CString& aScriptsBlobPath, int8_t a3,
                               int16_t a4, bool a5);
-Hook<decltype(&_CBaseEngine_InitScripts)> CBaseEngine_InitScripts(Hashes::CBaseEngine_InitScripts,
-                                                                  &_CBaseEngine_InitScripts);
+Hook CBaseEngine_InitScripts(Hashes::CBaseEngine_InitScripts, &_CBaseEngine_InitScripts);
 
 bool _CBaseEngine_InitScripts(RED4ext::CBaseEngine* aThis, const RED4ext::CString& aScriptsBlobPath, int8_t a3,
                               int16_t a4, bool a5)
@@ -22,10 +21,10 @@ bool _CBaseEngine_InitScripts(RED4ext::CBaseEngine* aThis, const RED4ext::CStrin
         return CBaseEngine_InitScripts(aThis, aScriptsBlobPath, a3, a4, a5);
     }
 
-    spdlog::info("Scripts BLOB is set to '{}'", aScriptsBlobPath.c_str());
+    spdlog::info("The game is configured to use custom scripts blob '{}'", aScriptsBlobPath.c_str());
 
     auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
-    scriptCompilationSystem->SetScriptsBlob(aScriptsBlobPath.c_str());
+    scriptCompilationSystem->SetCustomBlob(aScriptsBlobPath.c_str());
 
     auto result = CBaseEngine_InitScripts(aThis, "", a3, a4, a5);
     aThis->scriptsBlobPath = aScriptsBlobPath;

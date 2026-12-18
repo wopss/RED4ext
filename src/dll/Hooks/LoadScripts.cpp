@@ -14,25 +14,40 @@ namespace
 {
 bool isAttached = false;
 
+// This hook is executed when scripts are loaded for the first time after game launch.
+
 bool _CBaseEngine_LoadScripts(RED4ext::CBaseEngine* aEngine, const RED4ext::CString& aPath, uint64_t aTimestamp,
                               uint64_t a4, bool a5);
-Hook<decltype(&_CBaseEngine_LoadScripts)> CBaseEngine_LoadScripts(Hashes::CBaseEngine_LoadScripts,
-                                                                  &_CBaseEngine_LoadScripts);
+Hook CBaseEngine_LoadScripts(Hashes::CBaseEngine_LoadScripts, &_CBaseEngine_LoadScripts);
 
 bool _CBaseEngine_LoadScripts(RED4ext::CBaseEngine* aEngine, const RED4ext::CString& aPath, uint64_t aTimestamp,
                               uint64_t a4, bool a5)
 {
+    if (aPath.Length())
+    {
+        spdlog::trace("Loading scripts from '{}'", aPath.c_str());
+    }
+    else
+    {
+        spdlog::trace("Loading scripts from default blob path");
+    }
+
     const auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
 
-    if (scriptCompilationSystem->HasModdedScriptsBlob())
+    if (scriptCompilationSystem->HasRedscriptBlob())
     {
-        const RED4ext::CString blobBath = fmt::format("{}", scriptCompilationSystem->GetModdedScriptsBlob());
-        return CBaseEngine_LoadScripts(aEngine, blobBath, aTimestamp, a4, a5);
+        const RED4ext::CString blobPath = fmt::format("{}", scriptCompilationSystem->GetRedscriptBlob());
+        spdlog::info("Redirecting scripts blob load from '{}' to '{}'", aPath.c_str(), blobPath.c_str());
+
+        return CBaseEngine_LoadScripts(aEngine, blobPath, aTimestamp, a4, a5);
     }
-    else if (scriptCompilationSystem->HasScriptsBlob())
+
+    if (scriptCompilationSystem->HasCustomBlob())
     {
-        const RED4ext::CString blobBath = fmt::format("{}", scriptCompilationSystem->GetScriptsBlob());
-        return CBaseEngine_LoadScripts(aEngine, blobBath, aTimestamp, a4, a5);
+        const RED4ext::CString blobPath = fmt::format("{}", scriptCompilationSystem->GetCustomBlob());
+        spdlog::info("Redirecting scripts blob load from '{}' to '{}'", aPath.c_str(), blobPath.c_str());
+
+        return CBaseEngine_LoadScripts(aEngine, blobPath, aTimestamp, a4, a5);
     }
 
     return CBaseEngine_LoadScripts(aEngine, aPath, aTimestamp, a4, a5);

@@ -23,8 +23,8 @@
 
 ScriptCompilationSystem::ScriptCompilationSystem(const Paths& aPaths)
     : m_paths(aPaths)
-    , m_hasScriptsBlob(false)
-    , m_hasModdedScriptsBlob(false)
+    , m_hasCustomBlob(false)
+    , m_hasRedscriptBlob(false)
 {
 }
 
@@ -47,48 +47,39 @@ void ScriptCompilationSystem::Add(std::shared_ptr<PluginBase> aPlugin, std::file
     m_scriptPaths.emplace(aPlugin, std::move(aPath));
 }
 
-void ScriptCompilationSystem::SetScriptsBlob(const std::filesystem::path& aPath)
+void ScriptCompilationSystem::SetCustomBlob(const std::filesystem::path& aPath)
 {
-    m_scriptsBlobPath = aPath;
-    m_hasScriptsBlob = true;
+    m_customBlobPath = aPath;
+    m_hasCustomBlob = true;
 }
 
-const std::filesystem::path& ScriptCompilationSystem::GetScriptsBlob() const
+const std::filesystem::path& ScriptCompilationSystem::GetCustomBlob() const
 {
-    return m_scriptsBlobPath;
+    return m_customBlobPath;
 }
 
-bool ScriptCompilationSystem::HasScriptsBlob() const
+bool ScriptCompilationSystem::HasCustomBlob() const
 {
-    return m_hasScriptsBlob;
+    return m_hasCustomBlob;
 }
 
-void ScriptCompilationSystem::SetModdedScriptsBlob(const std::filesystem::path& aPath)
+std::filesystem::path ScriptCompilationSystem::GetOriginalBlob() const
 {
-    m_moddedScriptsBlobPath = aPath;
-    m_hasModdedScriptsBlob = true;
-}
-
-const std::filesystem::path& ScriptCompilationSystem::GetModdedScriptsBlob() const
-{
-    return m_moddedScriptsBlobPath;
-}
-
-bool ScriptCompilationSystem::HasModdedScriptsBlob() const
-{
-    return m_hasModdedScriptsBlob;
-}
-
-bool ScriptCompilationSystem::IsBaseScriptsBlob(const std::filesystem::path& aPath) const
-{
-    auto baseScriptsPath = m_paths.GetDefaultScriptsBlob();
-    if (HasScriptsBlob())
+    auto originalBlobPath = m_paths.GetDefaultScriptsBlob();
+    if (HasCustomBlob())
     {
-        baseScriptsPath = GetScriptsBlob();
+        originalBlobPath = GetCustomBlob();
     }
 
+    return originalBlobPath;
+}
+
+bool ScriptCompilationSystem::IsOriginalBlob(const std::filesystem::path& aPath) const
+{
+    auto originalBlobPath = GetOriginalBlob();
+
     std::error_code error;
-    if (std::filesystem::equivalent(aPath, baseScriptsPath, error))
+    if (std::filesystem::equivalent(aPath, originalBlobPath, error))
     {
         return true;
     }
@@ -98,7 +89,46 @@ bool ScriptCompilationSystem::IsBaseScriptsBlob(const std::filesystem::path& aPa
         return false;
     }
 
-    return aPath.lexically_normal() == baseScriptsPath.lexically_normal();
+    return aPath.lexically_normal() == originalBlobPath.lexically_normal();
+}
+
+void ScriptCompilationSystem::SetRedscriptBlob(const std::filesystem::path& aPath)
+{
+    m_redscriptBlobPath = aPath;
+    m_hasRedscriptBlob = true;
+}
+
+const std::filesystem::path& ScriptCompilationSystem::GetRedscriptBlob() const
+{
+    return m_redscriptBlobPath;
+}
+
+bool ScriptCompilationSystem::HasRedscriptBlob() const
+{
+    return m_hasRedscriptBlob;
+}
+
+bool ScriptCompilationSystem::IsRedscriptBlob(const std::filesystem::path& aPath) const
+{
+    if (!HasRedscriptBlob())
+    {
+        return false;
+    }
+
+    const auto redscriptBlobPath = GetRedscriptBlob();
+
+    std::error_code error;
+    if (std::filesystem::equivalent(aPath, redscriptBlobPath, error))
+    {
+        return true;
+    }
+
+    if (!error)
+    {
+        return false;
+    }
+
+    return aPath.lexically_normal() == redscriptBlobPath.lexically_normal();
 }
 
 void ScriptCompilationSystem::RegisterNeverRefType(std::string aType)
@@ -160,10 +190,10 @@ std::wstring ScriptCompilationSystem::GetCompilationArgs(const FixedWString& aOr
 {
     fmt::wmemory_buffer buffer;
 
-    if (m_hasScriptsBlob)
+    if (m_hasCustomBlob)
     {
         spdlog::info("Using scriptsBlobPath");
-        fmt::format_to(std::back_inserter(buffer), LR"(-compile "{}" "{}")", m_paths.GetR6Scripts(), m_scriptsBlobPath);
+        fmt::format_to(std::back_inserter(buffer), LR"(-compile "{}" "{}")", m_paths.GetR6Scripts(), m_customBlobPath);
     }
     else
     {
