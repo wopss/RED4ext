@@ -19,7 +19,8 @@ constexpr std::uint32_t GsmState_SessionActive_ReportErrorCode = 2141394294UL;
 
 constexpr std::uint32_t CScriptingSystem_LoadScripts = 488317325UL;        // CScriptingSystem::LoadScripts
 constexpr std::uint32_t CScriptingSystem_LoadModdedScripts = 2083532749UL; // CScriptingSystem::LoadModdedScripts
-constexpr std::uint32_t IGameSystem_OnPreGameSave = 3060142369UL;          // game::IGameSystem::OnPreGameSave
+constexpr std::uint32_t CScriptingSystem_InitScriptMods = 2685284081UL;
+constexpr std::uint32_t IGameSystem_OnPreGameSave = 3060142369UL; // game::IGameSystem::OnPreGameSave
 constexpr std::uint32_t ScriptValidator_Validate = 898639042UL;
 constexpr std::uint32_t SimpleSpecificStatListener_dtor = 1556287370UL;
 } // namespace Hashes
