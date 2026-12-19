@@ -65,13 +65,12 @@ bool ScriptCompilationSystem::HasCustomBlob() const
 
 std::filesystem::path ScriptCompilationSystem::GetOriginalBlob() const
 {
-    auto originalBlobPath = m_paths.GetDefaultScriptsBlob();
     if (HasCustomBlob())
     {
-        originalBlobPath = GetCustomBlob();
+        return GetCustomBlob();
     }
 
-    return originalBlobPath;
+    return m_paths.GetDefaultScriptsBlob();
 }
 
 bool ScriptCompilationSystem::IsOriginalBlob(const std::filesystem::path& aPath) const
@@ -192,7 +191,7 @@ std::wstring ScriptCompilationSystem::GetCompilationArgs(const FixedWString& aOr
 
     if (m_hasCustomBlob)
     {
-        spdlog::info("Using scriptsBlobPath");
+        spdlog::info("Passing the custom blob '{}' to the redscript CLI", m_customBlobPath);
         fmt::format_to(std::back_inserter(buffer), LR"(-compile "{}" "{}")", m_paths.GetR6Scripts(), m_customBlobPath);
     }
     else

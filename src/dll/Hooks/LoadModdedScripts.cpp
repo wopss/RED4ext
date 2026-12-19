@@ -20,10 +20,11 @@ Hook CScriptingSystem_LoadModdedScripts(Hashes::CScriptingSystem_LoadModdedScrip
 bool _CScriptingSystem_LoadModdedScripts(void* aSystem, const RED4ext::CString& aPath, void* a3, void* a4, void* a5)
 {
     auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
-    if (scriptCompilationSystem->HasRedscriptBlob() && scriptCompilationSystem->IsOriginalBlob(aPath.c_str()))
+    if (!scriptCompilationSystem->IsRedscriptBlob(aPath.c_str()))
     {
         const RED4ext::CString blobPath = fmt::format("{}", scriptCompilationSystem->GetRedscriptBlob());
-        spdlog::info("Redirecting scripts blob load from '{}' to '{}'", aPath.c_str(), blobPath.c_str());
+        spdlog::info("Redirecting the base scripts blob '{}' to the redscript blob '{}'", aPath.c_str(),
+                     blobPath.c_str());
 
         return CScriptingSystem_LoadModdedScripts(aSystem, blobPath, a3, a4, a5);
     }

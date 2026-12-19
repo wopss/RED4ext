@@ -21,10 +21,11 @@ bool _CScriptingSystem_LoadBaseScripts(void* aSystem, const RED4ext::CString& aP
                                        void* aReporter)
 {
     auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
-    if (scriptCompilationSystem->HasRedscriptBlob() && scriptCompilationSystem->IsOriginalBlob(aPath.c_str()))
+    if (!scriptCompilationSystem->IsRedscriptBlob(aPath.c_str()))
     {
         const RED4ext::CString blobPath = fmt::format("{}", scriptCompilationSystem->GetRedscriptBlob());
-        spdlog::info("Redirecting scripts blob load from '{}' to '{}'", aPath.c_str(), blobPath.c_str());
+        spdlog::info("Redirecting the base scripts blob '{}' to the redscript blob '{}'", aPath.c_str(),
+                     blobPath.c_str());
 
         return CScriptingSystem_LoadBaseScripts(aSystem, blobPath, a3, aReporter);
     }

@@ -25,11 +25,11 @@ bool _CBaseEngine_LoadScripts(RED4ext::CBaseEngine* aEngine, const RED4ext::CStr
 {
     if (aPath.Length())
     {
-        spdlog::trace("Loading scripts from '{}'", aPath.c_str());
+        spdlog::trace("The engine is loading the scripts blob from '{}'", aPath.c_str());
     }
     else
     {
-        spdlog::trace("Loading scripts from default blob path");
+        spdlog::trace("The engine is loading the scripts blob from the default path");
     }
 
     const auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
@@ -37,7 +37,8 @@ bool _CBaseEngine_LoadScripts(RED4ext::CBaseEngine* aEngine, const RED4ext::CStr
     if (scriptCompilationSystem->HasRedscriptBlob())
     {
         const RED4ext::CString blobPath = fmt::format("{}", scriptCompilationSystem->GetRedscriptBlob());
-        spdlog::info("Redirecting scripts blob load from '{}' to '{}'", aPath.c_str(), blobPath.c_str());
+        spdlog::info("Redirecting the base scripts blob '{}' to the redscript blob '{}'", aPath.c_str(),
+                     blobPath.c_str());
 
         return CBaseEngine_LoadScripts(aEngine, blobPath, aTimestamp, a4, a5);
     }
@@ -45,7 +46,8 @@ bool _CBaseEngine_LoadScripts(RED4ext::CBaseEngine* aEngine, const RED4ext::CStr
     if (scriptCompilationSystem->HasCustomBlob())
     {
         const RED4ext::CString blobPath = fmt::format("{}", scriptCompilationSystem->GetCustomBlob());
-        spdlog::info("Redirecting scripts blob load from '{}' to '{}'", aPath.c_str(), blobPath.c_str());
+        spdlog::trace("Redirecting the base scripts blob '{}' to the custom blob '{}'", aPath.c_str(),
+                      blobPath.c_str());
 
         return CBaseEngine_LoadScripts(aEngine, blobPath, aTimestamp, a4, a5);
     }

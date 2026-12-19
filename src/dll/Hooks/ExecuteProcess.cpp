@@ -177,7 +177,7 @@ bool ExecuteScc(SccApi& scc)
     if (settings.SupportsOutputCacheFileParameter())
     {
         scriptSystem->SetRedscriptBlob(redscriptBlobPath);
-        spdlog::info(L"Redscript blob is set to '{}'", redscriptBlobPath);
+        spdlog::info(L"redscript compiled the scripts to blob '{}'", redscriptBlobPath);
     }
 
     return true;

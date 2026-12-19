@@ -38,8 +38,7 @@ bool _CScriptingSystem_InitScriptMods(void* aSystem, RED4ext::DynArray<ModEnv*>&
     if (scriptCompilationSystem->IsRedscriptBlob(aRootBlob.c_str()))
     {
         const RED4ext::CString blobPath = fmt::format("{}", scriptCompilationSystem->GetOriginalBlob());
-        spdlog::trace("Replacing redscript blob path from '{}' to '{}' for mod.io initialization", aRootBlob.c_str(),
-                      blobPath.c_str());
+        spdlog::trace("Using the original blob '{}' instead of '{}' for mod.io", aRootBlob.c_str(), blobPath.c_str());
 
         return CScriptingSystem_InitScriptMods(aSystem, aModEnvs, aModPaths, aRootDir, blobPath);
     }
