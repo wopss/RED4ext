@@ -19,6 +19,8 @@ Hook CScriptingSystem_LoadModdedScripts(Hashes::CScriptingSystem_LoadModdedScrip
 
 bool _CScriptingSystem_LoadModdedScripts(void* aSystem, const RED4ext::CString& aPath, void* a3, void* a4, void* a5)
 {
+    spdlog::info("The scripting system is loading base scripts blob '{}' with mod.io script mods", aPath.c_str());
+
     auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
     if (!scriptCompilationSystem->IsRedscriptBlob(aPath.c_str()))
     {

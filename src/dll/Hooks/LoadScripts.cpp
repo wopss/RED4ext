@@ -25,11 +25,11 @@ bool _CBaseEngine_LoadScripts(RED4ext::CBaseEngine* aEngine, const RED4ext::CStr
 {
     if (aPath.Length())
     {
-        spdlog::trace("The engine is loading the scripts blob from '{}'", aPath.c_str());
+        spdlog::info("The engine is loading scripts blob from '{}'", aPath.c_str());
     }
     else
     {
-        spdlog::trace("The engine is loading the scripts blob from the default path");
+        spdlog::info("The engine is loading scripts blob from the default path");
     }
 
     const auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
