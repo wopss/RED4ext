@@ -22,7 +22,7 @@ bool _CScriptingSystem_LoadModdedScripts(void* aSystem, const RED4ext::CString& 
     spdlog::info("The scripting system is loading base scripts blob '{}' with mod.io script mods", aPath.c_str());
 
     auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
-    if (!scriptCompilationSystem->IsRedscriptBlob(aPath.c_str()))
+    if (scriptCompilationSystem->IsRedscriptBlob(aPath.c_str()))
     {
         const RED4ext::CString blobPath = fmt::format("{}", scriptCompilationSystem->GetRedscriptBlob());
         spdlog::info("Redirecting the base scripts blob '{}' to the redscript blob '{}'", aPath.c_str(),
