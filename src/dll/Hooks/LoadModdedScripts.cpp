@@ -11,22 +11,24 @@ namespace
 {
 bool isAttached = false;
 
+// This hook is executed when mods are configured via the in-game mod.io menu, if at least one script mod is enabled.
+
 bool _CScriptingSystem_LoadModdedScripts(void* aSystem, const RED4ext::CString& aPath, void* a3, void* a4, void* a5);
 Hook CScriptingSystem_LoadModdedScripts(Hashes::CScriptingSystem_LoadModdedScripts,
                                         &_CScriptingSystem_LoadModdedScripts);
 
 bool _CScriptingSystem_LoadModdedScripts(void* aSystem, const RED4ext::CString& aPath, void* a3, void* a4, void* a5)
 {
-    spdlog::trace("Loading scripts from '{}'", aPath.c_str());
+    spdlog::info("The scripting system is loading base scripts blob '{}' with mod.io script mods", aPath.c_str());
 
     auto scriptCompilationSystem = App::Get()->GetScriptCompilationSystem();
-    if (scriptCompilationSystem->HasModdedScriptsBlob() && scriptCompilationSystem->IsBaseScriptsBlob(aPath.c_str()))
+    if (!scriptCompilationSystem->IsRedscriptBlob(aPath.c_str()))
     {
-        const auto& moddedBlob = scriptCompilationSystem->GetModdedScriptsBlob();
-        spdlog::info("Redirecting script blob load from '{}' to '{}'", aPath.c_str(), moddedBlob);
+        const RED4ext::CString blobPath = fmt::format("{}", scriptCompilationSystem->GetRedscriptBlob());
+        spdlog::info("Redirecting the base scripts blob '{}' to the redscript blob '{}'", aPath.c_str(),
+                     blobPath.c_str());
 
-        const RED4ext::CString moddedPath = fmt::format("{}", moddedBlob);
-        return CScriptingSystem_LoadModdedScripts(aSystem, moddedPath, a3, a4, a5);
+        return CScriptingSystem_LoadModdedScripts(aSystem, blobPath, a3, a4, a5);
     }
 
     return CScriptingSystem_LoadModdedScripts(aSystem, aPath, a3, a4, a5);

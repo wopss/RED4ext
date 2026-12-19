@@ -16,7 +16,7 @@ bool isAttached = false;
 
 bool _Global_ExecuteProcess(void* a1, RED4ext::CString& aCommand, FixedWString& aArgs,
                             RED4ext::CString& aCurrentDirectory, char a5);
-Hook<decltype(&_Global_ExecuteProcess)> Global_ExecuteProcess(Hashes::Global_ExecuteProcess, &_Global_ExecuteProcess);
+Hook Global_ExecuteProcess(Hashes::Global_ExecuteProcess, &_Global_ExecuteProcess);
 
 bool _Global_ExecuteProcess(void* a1, RED4ext::CString& aCommand, FixedWString& aArgs,
                             RED4ext::CString& aCurrentDirectory, char a5)
@@ -96,20 +96,19 @@ bool ExecuteScc(SccApi& scc)
 
     ScriptCompilerSettings settings(scc, App::Get()->GetPaths()->GetR6Dir());
 
-    const auto blobPath = scriptSystem->HasScriptsBlob() ? scriptSystem->GetScriptsBlob()
-                                                         : App::Get()->GetPaths()->GetDefaultScriptsBlob();
+    const auto originalBlobPath = scriptSystem->GetOriginalBlob();
 
-    auto moddedCacheFile = blobPath;
-    moddedCacheFile.replace_extension("redscripts.modded");
+    auto redscriptBlobPath = originalBlobPath;
+    redscriptBlobPath.replace_extension("redscripts.modded");
 
-    if (scriptSystem->HasScriptsBlob())
+    if (scriptSystem->HasCustomBlob())
     {
-        settings.SetCustomCacheFile(blobPath);
+        settings.SetCustomCacheFile(originalBlobPath);
     }
 
     if (settings.SupportsOutputCacheFileParameter())
     {
-        settings.SetOutputCacheFile(moddedCacheFile);
+        settings.SetOutputCacheFile(redscriptBlobPath);
     }
 
     for (const auto& [_, path] : scriptSystem->GetScriptPaths())
@@ -177,10 +176,8 @@ bool ExecuteScc(SccApi& scc)
 
     if (settings.SupportsOutputCacheFileParameter())
     {
-        // The engine keeps the path of the unmodified blob: the in-game mod reload matches mod blobs by that file name.
-        // Loads of it are redirected to the modded blob by the LoadBaseScripts and LoadModdedScripts hooks.
-        scriptSystem->SetModdedScriptsBlob(moddedCacheFile);
-        spdlog::info(L"Modded scripts blob is set to '{}'", moddedCacheFile);
+        scriptSystem->SetRedscriptBlob(redscriptBlobPath);
+        spdlog::info(L"redscript compiled the scripts to blob '{}'", redscriptBlobPath);
     }
 
     return true;
